@@ -116,7 +116,7 @@ p = p.merge(SN.rename(columns={"nfl_id": "cb", "x": "xc0", "y": "yc0"}), on=["ga
 n_tracked = len(p)
 p["dx0"] = (p.xc0 - p.xw0).abs(); p["dy0"] = (p.yc0 - p.yw0).abs(); p["d0"] = np.hypot(p.dx0, p.dy0)
 p = p[(p.dy0 < DY_MAX) & (p.dx0 < DX_MAX)]
-p = p.sort_values("d0").drop_duplicates(["game_id", "play_id", "wr"]).drop_duplicates(["game_id", "play_id", "cb"])   # one corner per receiver and v.v.
+p = p.sort_values("d0", kind="stable").drop_duplicates(["game_id", "play_id", "wr"]).drop_duplicates(["game_id", "play_id", "cb"])   # one corner per receiver and v.v.
 n_aligned = len(p)
 p = p.merge(ev[["game_id", "play_id", "tt"]], on=["game_id", "play_id"])
 p = p.merge(TH.rename(columns={"nfl_id": "wr", "x": "xw1", "y": "yw1"}), on=["game_id", "play_id", "wr"])
@@ -263,7 +263,7 @@ b.axvline(SEP_WIN, color="k", ls=":", lw=1); b.set_xlim(0, 10); b.set_xlabel("re
 b.set_ylabel("share of reps with at least this separation"); b.legend(fontsize=8); b.set_title("Separation by Combine burst tercile (raw, no model)", fontsize=10)
 c = ax[2]
 if sheet is not None and len(sheet):
-    s = sheet.sort_values(["reps", "p"], ascending=[False, False]).head(20).sort_values("p").reset_index(drop=True); yv = np.arange(len(s))
+    s = sheet.sort_values(["reps", "p"], ascending=[False, False]).head(20).sort_values("p", kind="stable").reset_index(drop=True); yv = np.arange(len(s))
     c.hlines(yv, s.lo, s.hi, color="#1f4e79", lw=2); c.plot(s.p, yv, "o", color="#1f4e79", label="forecast before kickoff, 95% interval")
     c.plot(s.won, yv, "x", color="#c62828", ms=8, label="share of reps open that week")
     c.set_yticks(yv); c.set_yticklabels([f"{r} vs {k}  ({n})" for r, k, n in zip(s.wname, s.cname, s.reps)], fontsize=8)

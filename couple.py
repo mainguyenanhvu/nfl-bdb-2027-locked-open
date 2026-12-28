@@ -54,4 +54,4 @@ B["shrunk"] = mu + t2 / (t2 + B.se ** 2) * (B.m - mu); B["ssd"] = np.sqrt(t2 * B
 tr = e[["vm", "tau", "turn_cb"]].join(cr[["forty", "ten_yd_split", "vertical", "broad_jump", "combine_weight"]].apply(pd.to_numeric, errors="coerce")).reindex(B.index)
 R["corners"] = dict(n=len(B), reps=int(B.n.sum()), mean=float(mu), between_sd=float(t2 ** .5), typical_se=float(B.se.median()), split_half=float(spearmanr(B.odd, B.even, nan_policy="omit")[0]), named=B[B.named].name.tolist(),
                     traits={t: dict(zip(("rho", "p"), map(float, spearmanr(tr[t], B.m, nan_policy="omit"))), n=int(tr[t].notna().sum())) for t in tr})
-B.sort_values("shrunk", ascending=False).round(3).to_csv(E.O / "corners.csv"); E.save("couple.json", R); print(R["corners"]); print(B.sort_values("shrunk").to_string())
+B.sort_values("shrunk", kind="stable", ascending=False).round(3).to_csv(E.O / "corners.csv"); E.save("couple.json", R); print(R["corners"]); print(B.sort_values("shrunk").to_string())

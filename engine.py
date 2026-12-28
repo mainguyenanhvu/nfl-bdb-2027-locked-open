@@ -83,7 +83,7 @@ def reps(e):
     for h in HZ:
         q = ev[ev.pass_forward - pd.Timedelta(seconds=h) >= ev.ball_snap].copy(); q["tb"] = q.pass_forward - pd.Timedelta(seconds=h)
         t = T.merge(q[K + ["tb", "pass_forward"]], on=K); t["g"] = (t.time - t.tb).abs()
-        st = t[t.g <= pd.Timedelta(milliseconds=60)].sort_values("g").drop_duplicates(K + ["nfl_id"])
+        st = t[t.g <= pd.Timedelta(milliseconds=60)].sort_values("g", kind="stable").drop_duplicates(K + ["nfl_id"])
         en = t[t.time == t.pass_forward].drop_duplicates(K + ["nfl_id"]); z = p.copy()
         for r in ("wr", "cb"):
             z = z.merge(st[K + ["nfl_id", "x", "y", "vx", "vy"]].rename(columns=dict(nfl_id=r, x=r + "x", y=r + "y", vx=r + "vx", vy=r + "vy")), on=K + [r])

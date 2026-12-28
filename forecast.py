@@ -20,7 +20,7 @@ def drill_clouds():
         n = round(h * 10); tt = g.t.shift(-n); ok = ((tt - c.t).dt.total_seconds().sub(h).abs() < .06) & (c.t >= first) & (tt <= last) & c["dir"].notna()
         dx, dy = g.x.shift(-n) - c.x, g.y.shift(-n) - c.y; ux, uy = np.sin(a), np.cos(a)
         d = pd.DataFrame(dict(id=c.nfl_id, yr=c.draft_year, pos=c.pos, drill=c.drill_name, s=c.s, al=dx * ux + dy * uy - c.s * h, la=dx * uy - dy * ux))[ok].dropna()
-        C[h] = {r: d[d.pos == p].sort_values("s").reset_index(drop=True) for r, p in (("wr", "WR"), ("cb", "CB"))}
+        C[h] = {r: d[d.pos == p].sort_values("s", kind="stable").reset_index(drop=True) for r, p in (("wr", "WR"), ("cb", "CB"))}
     return C
 
 
@@ -59,7 +59,7 @@ def logit(tr, y, te): return LogisticRegression(C=1e4, max_iter=500).fit(tr, y).
 def states(T, p, h):
     """state h seconds before the throw and position at the throw, for both players"""
     q = T.merge(p[E.K + ["tsnap", "tthrow"]], on=E.K); q = q[q.tthrow - pd.to_timedelta(h, unit="s") >= q.tsnap]
-    lag = (q.tthrow - q.time).dt.total_seconds(); st = q[(lag - h).abs() < .051].assign(g=(lag - h).abs()).sort_values("g").drop_duplicates(E.K + ["nfl_id"]); en = q[lag == 0].drop_duplicates(E.K + ["nfl_id"]); z = p.copy()
+    lag = (q.tthrow - q.time).dt.total_seconds(); st = q[(lag - h).abs() < .051].assign(g=(lag - h).abs()).sort_values("g", kind="stable").drop_duplicates(E.K + ["nfl_id"]); en = q[lag == 0].drop_duplicates(E.K + ["nfl_id"]); z = p.copy()
     for r in ("wr", "cb"):
         z = z.merge(st[E.K + ["nfl_id", "x", "y", "vx", "vy", "s"]].rename(columns={"nfl_id": r, **{c: r + c for c in ("x", "y", "vx", "vy", "s")}}), on=E.K + [r])
         z = z.merge(en[E.K + ["nfl_id", "x", "y"]].rename(columns={"nfl_id": r, "x": r + "ex", "y": r + "ey"}), on=E.K + [r])
@@ -100,7 +100,7 @@ def main():
         o["coverage"] = {str(c): float(((z.sep >= np.quantile(S, (1 - c) / 2, axis=1)) & (z.sep <= np.quantile(S, (1 + c) / 2, axis=1))).mean()) for c in (.5, .8, .95)}
         if h in E.HZ:
             L = {nm: ll(z[nm].to_numpy(), y) for nm in ("p_combine", "p_yards", "p_proj")}
-            pools = {r: [pd.DataFrame(dict(s=z[r + "s"], al=z[r + "al"], la=z[r + "la"]))[f != k].sort_values("s").reset_index(drop=True) for k in range(5)] for r in ("wr", "cb")}; fd = dict(zip(z.index, f)); z["p_game"] = 0.
+            pools = {r: [pd.DataFrame(dict(s=z[r + "s"], al=z[r + "al"], la=z[r + "la"]))[f != k].sort_values("s", kind="stable").reset_index(drop=True) for k in range(5)] for r in ("wr", "cb")}; fd = dict(zip(z.index, f)); z["p_game"] = 0.
             z["p_game"] = chance(simulate(z, lambda x, r: pools[r][fd[x.Index]], rng)); L["p_game"] = ll(z.p_game.to_numpy(), y)
             ow = {(r, i): q.reset_index(drop=True) for r in ("wr", "cb") for i, q in C[h][r].groupby("id")}; z["p_own"] = chance(simulate(z, lambda x, r: ow.get((r, getattr(x, r)), combine(h)(x, r)), rng)); L["p_own"] = ll(z.p_own.to_numpy(), y); o["own_cloud_reps"] = float(np.mean([("wr", a) in ow and ("cb", b) in ow for a, b in zip(z.wr, z.cb)]))
             L["rate"] = np.concatenate([[0.]] * 0 + [ll(np.array([y[f != f[i]].mean()]), y[i:i + 1]) for i in range(len(y))]); o["logloss"].update({k: float(v.mean()) for k, v in L.items()})
