@@ -1,0 +1,22 @@
+Second amendment, 2026-12-25 UTC, after the first run of forecast.py and before the first run of couple.py and robust.py.
+
+RESULT OF RULE2. The PRIMARY test failed: at 1.0 s the Combine forecast has log loss 0.682, the yards model 0.417 (difference +0.265
+[+0.202, +0.328]). The falsifier fired and the text says so. The same simulation with game clouds also fails (0.600), so the fault lies mostly in
+drawing the two players independently. At 0.5 s, a secondary horizon, the Combine forecast beats yards (-0.137 [-0.164, -0.110]) and its 837
+decided calls were all right. The half-second claim was therefore found after the primary test failed; the text must say that too.
+
+FIXED NOW, before the numbers are seen:
+ C1 copying: corner's departure (field coordinates, yards) = m x receiver's departure + g x (receiver's projected spot minus corner's projected
+    spot) + rest. m is the copied share, g the closed share. Placebo: the receiver's departure is taken from another rep with the same route, play
+    direction and side of the field. If the placebo m is as large as the real one, copying is only shared choreography.
+ C2 repaired forecast: the corner's draw becomes m x receiver's draw + g x offset + k x his own Combine cloud; m, g, k are fitted on other games.
+ C3 copying by corner: at least 25 reps, reliability between odd and even weeks; rank correlation with Combine traits. Names only if the interval
+    of the corner's own m, shrunk to the group, excludes the group value.
+ S1 velocity from past positions only: (position now - position 0.2 s ago) / 0.2 s, for games and drills alike, because the supplied speed may be
+    smoothed with later frames. If the half-second result fails here, it is withdrawn.
+ S2 thresholds 1.5, 2.5 and 3.0 yd; decided at 80/20 and 95/5; by season; route drills only.
+DISPLAYED REP (replaces RULE2, no single rep has been looked at): 2025 weeks 10-18, throw at least 2.0 s after the snap, players less than 2.0 yd apart at
+0.5 s; the rep with the largest Combine chance minus yards-model chance. Ties: lowest game_id, then play_id.
+
+ADDED 2026-12-25 before use.py was run (exploratory, described as such in the text): completion rate and expected points added of targeted reps by the half-second
+call; projected gap at which the Combine chance crosses 10% and 90%, by time; share of reps locked open for receivers with at least 25 reps.

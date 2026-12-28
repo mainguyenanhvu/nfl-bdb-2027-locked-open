@@ -1,0 +1,24 @@
+Head Start: rules fixed before the first run of engine.py (2026-12-25 UTC).
+
+SEEN BEFORE THIS FILE: the brief's premise reads (../premise_brief/horizon_fair.json) already compared yards and head start at 0.5, 1.0,
+1.5 and 2.0 s on these reps and showed no gain from using each player's own movement limits. The horizon table is therefore not a blind test; the text must say so.
+
+PRIMARY horizon: throw minus 1.0 s. 0.5, 1.5 and 2.0 s are secondary. A rep whose horizon starts before the snap is dropped there.
+TARGET spot: the receiver's tracked position at pass_forward. It is known only afterwards: head start explains, it does not forecast.
+PRIMARY number: out-of-fold R2 of separation at the throw, 5 folds by game.
+
+ADDED HERE, not in the brief, results unknown when written:
+ A1 comparison baseline: separation if both players keep their velocity, and the corner's constant-velocity distance to the spot. If a velocity
+    projection explains separation as well as head start, the text says that the gain comes from velocity, not from the limits measured at the Combine.
+ A2 forecast version: the spot is replaced by the receiver's constant-velocity projection, so nothing after the horizon is used.
+ A3 limit sweep: the turning limit times 0.5 to 2.0, top speed times 0.7 to 1.5, and no turning cost. If R2 does not fall away from
+    the Combine value, the text says that the reps do not confirm the Combine limits.
+ A4 open rate: chance of at least 2.0 yd (the win definition of the parent pair table) by head start; the head start with an even chance.
+
+DISPLAYED REP: 2025 weeks 10-18, throw at least 2.0 s after the snap, largest residual of head start at 1.0 s on the distance between
+the players, line fitted on 2023-2024. Ties: lowest game_id, then play_id. Separation is not read for the choice.
+NAMED PLAYERS: at least 25 reps and a 95% range of the shrunk effect that excludes zero. If nobody qualifies, the text says so.
+
+CONTROLS: K1 model against official forty: Spearman >= 0.90, median absolute error <= 0.20 s after one offset. K2 identical engines in
+mirrored states give 0 within 1e-6; a 5% faster receiver gives a positive head start. K3 a planted slope lies inside its own interval.
+K4 planted receiver effects are recovered with correlation >= 0.70.

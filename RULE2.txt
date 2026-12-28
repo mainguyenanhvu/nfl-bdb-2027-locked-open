@@ -1,0 +1,24 @@
+Amendment, 2026-12-25 UTC, written after engine.py and explore1.py / explore2.py and before the first run of forecast.py.
+
+WHY. A1 and A3 of RULE.txt went against the brief's headline: one second before the throw, constant velocity explains separation with R2 0.938,
+head start with 0.736, and head start adds 0.0003 to velocity. R2 also does not peak at the Combine limits. Head start is therefore not the
+headline. It stays in the text as a tested and rejected measure.
+SEEN: the size of the departure from constant velocity in games and in drills (quantiles), its reliability by player (at most 0.02), and
+the share of reps called right by the projected gap (87.3% at 1.0 s) and by yards (78.2%).
+NOT SEEN: every number that forecast.py writes.
+
+THE FORECAST. Projected gap = distance between the two players at the throw if both keep the velocity they have h seconds earlier. Around each
+projected spot the Combine supplies a cloud: departures from constant velocity over h seconds, taken from every position drill (SKILL_DRILLS_WR for
+receivers, SKILL_DRILLS_DB for corners, no drill left out) run by classes up to the season of the rep, at a drill speed within 0.75 yd/s of the
+player's speed (widened until 300 frames). Side of the turn is random. The two clouds are drawn independently, 2,000 draws per rep. Share of draws with at
+least 2.0 yd = chance that the receiver is open. No NFL frame and no NFL outcome enters it.
+PRIMARY: log loss of open (at least 2.0 yd) at 1.0 s, all reps, against a logistic model on yards that is fitted on game reps (5 folds by game).
+FALSIFIER: the interval of (Combine forecast minus yards model) does not lie below zero.
+SECONDARY: (a) against a logistic model on the projected gap and against the same simulation with game clouds, both fitted on game reps out of fold; (b) the
+number of game reps those need to match the Combine forecast; (c) coverage of the 50%, 80% and 95% ranges of separation; (d) reps whose call is
+decided (chance at least 90% or at most 10%) by time before the throw, and how often the decided call was right; (e) each player's own drill cloud
+in place of the position cloud; (f) how much of the receiver's departure the corner copies, which the Combine cannot supply because every
+drill is run alone.
+INTERVALS: multiway jackknife over receiver, corner and game.
+DISPLAYED REP: 2025 weeks 10-18, throw at least 2.0 s after the snap, players less than 2.0 yd apart at 1.0 s; the rep with the highest Combine
+chance of open. Ties: lowest game_id, then play_id. Separation at the throw is not read for the choice.
